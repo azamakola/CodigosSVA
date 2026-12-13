@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Códigos diagnósticos SVA</title>
+<meta name="claude:search" content="Buscador de códigos diagnósticos CIE-10 para ambulancias de soporte vital avanzado. Se escribe un diagnóstico, un código CIE o un número y aparece en grande el número que hay que teclear en la emisora, o el aviso de pedirlo al centro coordinador. Diseño de alto contraste con letra grande, pensado para el móvil.">
+<meta name="theme-color" content="#c4001a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#000000,#ffffff);--mute:light-dark(#333333,#d6d6d6);--line:light-dark(#000000,#5a5a5a);--card:light-dark(#f2f2f2,#141414);--go:#006b2f;--cc:#c4001a;--hi:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:3px solid var(--ink);padding:12px 14px 10px}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:20px;line-height:1.1;margin:0 0 8px;font-weight:700}
+h1 span{font-weight:400;color:var(--mute)}
+.sbox{position:relative}
+#q{width:100%;height:64px;font-size:26px;padding:0 64px 0 16px;border:4px solid var(--ink);border-radius:12px;background:var(--bg);-webkit-appearance:none;appearance:none}
+#q::placeholder{color:var(--mute);opacity:1}
+#clr{position:absolute;right:6px;top:6px;width:52px;height:52px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-size:30px;font-weight:700;line-height:1;cursor:pointer}
+#clr[hidden]{display:none}
+.chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:0 16px;border:3px solid var(--ink);border-radius:999px;background:var(--bg);font-size:17px;font-weight:700;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#count{margin-left:auto;align-self:center;font-size:16px;color:var(--mute)}
+</style>
+<header>
+ <div class="wrap">
+  <h1>Códigos diagnósticos SVA <span>· emisora</span></h1>
+  <div class="sbox">
+   <input id="q" type="search" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Diagnóstico, CIE o número" aria-label="Buscar diagnóstico, código CIE o número">
+   <button id="clr" type="button" aria-label="Borrar búsqueda" hidden>×</button>
+  </div>
+  <div class="chips" role="group" aria-label="Filtro">
+   <button type="button" data-f="all" aria-pressed="true">Todos</button>
+   <button type="button" data-f="num" aria-pressed="false">Con número</button>
+   <button type="button" data-f="cc" aria-pressed="false">Pedir a CC</button>
+   <span id="count" aria-live="polite"></span>
+  </div>
+ </div>
+</header>
+
+<style>
+main{padding:12px 14px 40px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li button{display:grid;grid-template-columns:110px minmax(0,1fr);width:100%;text-align:left;border:3px solid var(--line);border-radius:14px;background:var(--card);padding:0;overflow:hidden;cursor:pointer}
+.n{display:flex;align-items:center;justify-content:center;background:var(--go);color:#fff;font-size:52px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;padding:10px 4px}
+.cc .n{background:var(--cc);font-size:21px;text-align:center;line-height:1.05}
+.t{padding:12px 14px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.d{font-size:21px;font-weight:700;line-height:1.2}
+.c{font-size:17px;color:var(--mute)}
+.c b{color:var(--ink);font-size:19px;letter-spacing:.02em}
+mark{background:var(--hi);color:#000;border-radius:3px}
+.empty{font-size:22px;padding:24px 4px;text-align:center}
+.note{font-size:14px;color:var(--mute);margin-top:22px;line-height:1.45}
+@media(max-width:380px){li button{grid-template-columns:92px minmax(0,1fr)}.n{font-size:44px}.cc .n{font-size:18px}.d{font-size:19px}}
+</style>
+<main class="wrap">
+ <ul id="list"></ul>
+ <p class="empty" id="empty" hidden>Sin resultados. Prueba con otra palabra o pide el código al CC.</p>
+ <p class="note">Toca un diagnóstico para verlo a pantalla completa. Busca por palabras (sin tildes), por código CIE con o sin punto (r579, I24…), por número de emisora o por siglas habituales (PCR, FA, TEP, SCA, TCE, EAP, ACV…). Datos transcritos de la hoja «Beako medikuek erabiltzeko diagnostiko-kodeak (CIE10)»: los números 1–25 no aparecían en ella.</p>
+</main>
+
+<style>
+#big{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:var(--go);color:#fff;text-align:center;cursor:pointer}
+#big[hidden]{display:none}
+#big.cc{background:var(--cc)}
+#bn{font-size:min(52vw,62vh);font-weight:700;line-height:.9;font-variant-numeric:tabular-nums}
+#big.cc #bn{font-size:min(17vw,22vh);line-height:1}
+#bd{font-size:clamp(22px,5.5vw,34px);font-weight:700;max-width:22ch;line-height:1.15}
+#bc{font-size:22px;opacity:.9}
+#bx{position:absolute;top:14px;right:14px;min-width:96px;height:52px;border:3px solid #fff;border-radius:12px;background:transparent;color:#fff;font-size:20px;font-weight:700}
+</style>
+<div id="big" hidden role="dialog" aria-modal="true" aria-label="Número a teclear">
+ <button id="bx" type="button">Cerrar</button>
+ <div id="bn"></div>
+ <div id="bd"></div>
+ <div id="bc"></div>
+</div>
+
+<script>
+{
+// [CIE, diagnóstico, número emisora (null = pedir a CC), siglas/sinónimos extra]
+const D=[
+["I64","Accidente vascular encefálico agudo, no especificado como hemorrágico o isquémico, Ictus",26,"acv avc ave código ictus"],
+["T78.4","Alergia no especificada",27,"reacción alérgica"],
+["Z51.5","Atención paliativa",28,"paliativos"],
+["I44.2","Bloqueo auriculoventricular no especificado",29,"bav bloqueo av"],
+["R00.1","Bradicardia no especificada",30,"bradi"],
+["R51","Cefalea",31,"dolor de cabeza"],
+["R56.8","Convulsiones, no especificadas, crisis epilepsia",32,"crisis comicial convulsión"],
+["T17.9","Cuerpo extraño en vías respiratorias",33,"atragantamiento ovace obstrucción"],
+["E14","Diabetes mellitus, no especificada",34,"dm"],
+["R10","Dolor abdominal y pélvico",35,"abdominalgia"],
+["R07.2","Dolor torácico, no especificado",36,"dt toracalgia"],
+["R52","Dolor, no especificado",37,""],
+["J81","Edema agudo de pulmón",38,"eap"],
+["I26","Embolia pulmonar",39,"tep tromboembolismo"],
+["I31.9","Enfermedad del pericardio, no especificada",40,"pericarditis"],
+["R69","Enfermedad desconocida o sin especificar, senilidad, senectud",41,""],
+["I24","Enfermedades isquémicas agudas del corazón, IAM, síndrome coronario agudo, infarto",42,"sca scacest scasest código infarto"],
+["T50","Envenenamiento, intoxicación por drogas, medicamentos y sustancias biológicas no especificadas, accidental o por intento de autolisis",43,"sobredosis intoxicación medicamentosa"],
+["J46","Estado asmático",44,"asma crisis asmática"],
+["G41","Estado de mal epiléptico",45,"status epiléptico"],
+["R99","Exitus, causas de mortalidad mal definidas y desconocidas, no especificada",46,"fallecido muerte"],
+["I48","Fibrilación y flutter auricular no especificado",47,"fa acxfa"],
+["S32","Fractura de la columna lumbar y de la pelvis",48,"pelvis"],
+["T08","Fractura de la columna vertebral, nivel no especificado",49,"raquis"],
+["R04.2","Hemoptisis",50,""],
+["O46.9","Hemorragia anteparto, no especificada",51,"embarazo sangrado"],
+["K92.2","Hemorragia gastrointestinal, no especificado",52,"hda hdb melenas hematemesis"],
+["R58","Hemorragia, no clasificada bajo otro concepto",53,"sangrado"],
+["Y22","Herida disparo por arma de fuego, intención no determinada, intento de autolisis",54,"tiro bala"],
+["R73.9","Hiperglucemia, no especificada",55,"hiper"],
+["I10","Hipertensión esencial (primaria)",56,"hta crisis hipertensiva"],
+["E16.2","Hipoglucemia, no especificada",57,"hipo"],
+["I95.9","Hipotensión no especificada",58,""],
+["T51.0","Impregnación por alcohol, etilismo",59,"intoxicación etílica borracho"],
+["R451","Inquietud y agitación",60,"r45.1 agitado"],
+["I50.9","Insuficiencia cardíaca no especificada",61,"icc"],
+["R06.0","Insuficiencia respiratoria aguda",62,"ira disnea"],
+["T58","Intoxicación por monóxido de carbono de fuente no especificada",63,"co monóxido"],
+["T59.9","Intoxicación por gases, humos y vapores no especificados",64,"humo"],
+["J05","Laringitis obstructiva aguda [crup] y epiglotitis",65,"crup"],
+["Y28","Lesión, herida, con objetos afilados o cortantes, intención no determinada (intento de autolisis)",66,"arma blanca cuchillo"],
+["R42","Mareo y desvanecimiento",67,""],
+["G00","Meningitis no especificada",68,""],
+["I46.9","Paro cardíaco, causa no especificada",69,"pcr parada rcp"],
+["O80","Parto único espontáneo",70,""],
+["T30","Quemadura y corrosión, región corporal no especificada",71,"quemado"],
+["R65.21","Sepsis grave con shock séptico",72,"código sepsis"],
+["T78.2","Shock anafiláctico, no especificado",73,"anafilaxia"],
+["R57.0","Shock cardiogénico",74,""],
+["R57.9","Shock, no especificado",75,""],
+["R55","Síncope y colapso",76,"lipotimia"],
+["R45.8","Otros síntomas y signos que afectan al estado emocional",77,""],
+["R40","Somnolencia, estupor y coma",78,"bajo nivel de conciencia"],
+["I47.1","Taquicardia supraventricular",79,"tsv"],
+["I47.2","Taquicardia ventricular",80,"tv"],
+["F41","Trastornos de ansiedad",81,"ansiedad crisis de ansiedad"],
+["S06.9","Traumatismo intracraneal, no especificado",82,"tce craneal"],
+["T07","Traumatismo múltiple no especificado",83,"politrauma politraumatizado"],
+["T14.9","Traumatismo no especificado",84,""],
+["S79.9","Traumatismo no especificado de cadera y muslo",85,""],
+["S39.9","Traumatismo no especificado del abdomen",86,""],
+["S29.9","Traumatismo no especificado del tórax",87,""],
+["S00","Traumatismo superficial de la cabeza",88,""],
+["H81.1","Vértigo (central o periférico)",89,""],
+["W74","Ahogamiento y sumersión no especificados",null,"ahogado"],
+["Z89","Amputación traumática",null,""],
+["I71","Aneurisma y disección aórticos",null,"disección aórtica"],
+["J20.9","Bronquitis aguda",null,""],
+["J42","Bronquitis crónica no especificada",null,""],
+["L03.9","Celulitis de sitio no especificado, erisipela",null,""],
+["R41.0","Confusión psicógena",null,""],
+["F03","Demencia, no especificada, alzheimer",null,""],
+["E86","Deshidratación",null,""],
+["A09","Diarrea y gastroenteritis de presunto origen infeccioso",null,""],
+["M25.5","Dolor en articulación, no especificada",null,"artralgia"],
+["O15","Eclampsia",null,""],
+["T75.0","Efecto de rayo",null,""],
+["T75.4","Electrocución",null,""],
+["R04.0","Epistaxis",null,"sangrado nasal"],
+["R50.9","Fiebre, no especificada",null,""],
+["R02","Gangrena no clasificada bajo otro concepto",null,""],
+["T67.0","Golpe de calor e insolación",null,""],
+["R31","Hematuria",null,""],
+["T68","Hipotermia",null,""],
+["B34.9","Infección viral, no especificada",null,""],
+["J11.1","Influenza, gripe con otras manifestaciones respiratorias, virus no identificado",null,""],
+["R53","Malestar y fatiga",null,""],
+["Q24.9","Malformación congénita del corazón, no especificada",null,""],
+["N92.1","Menstruación excesiva y frecuente con ciclo irregular. Metrorragia",null,""],
+["N10","Nefritis túbulo-intersticial aguda (pielonefritis aguda)",null,""],
+["J15.9","Neumonía bacteriana, no especificada",null,""],
+["J93","Neumotórax",null,""],
+["I72","Otros aneurismas",null,""],
+["O84","Parto múltiple",null,"gemelar"],
+["O60","Trabajo de parto prematuro",null,""],
+["P07","Trastornos del recién nacido en relación con baja edad gestacional y bajo peso al nacimiento",null,"prematuro"],
+["S89.9","Traumatismo no especificado de la pierna",null,""],
+["S69.9","Traumatismo no especificado de muñeca, mano y dedo (de la mano)",null,""],
+["S49.9","Traumatismo no especificado del hombro y brazo",null,""]
+];
+
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=D.map(([c,d,n,k],i)=>({i,c,d,n,code:norm(c).replace(/\./g,''),txt:norm(d+' '+k)}));
+R.sort((a,b)=>(a.n??999)-(b.n??999)||a.d.localeCompare(b.d,'es'));
+
+const q=document.getElementById('q'),list=document.getElementById('list'),empty=document.getElementById('empty'),count=document.getElementById('count'),clr=document.getElementById('clr');
+let filt='all';
+
+function hl(text,words){
+ if(!words.length)return esc(text);
+ const n=norm(text);const marks=new Array(text.length).fill(false);
+ for(const w of words){if(!w)continue;let p=0;while((p=n.indexOf(w,p))>-1){for(let j=p;j<p+w.length;j++)marks[j]=true;p+=w.length}}
+ let out='',on=false;
+ for(let i=0;i<text.length;i++){if(marks[i]!==on){out+=marks[i]?'<mark>':'</mark>';on=marks[i]}out+=esc(text[i])}
+ return out+(on?'</mark>':'');
+}
+
+function render(){
+ const raw=q.value.trim();clr.hidden=!raw;
+ const nq=norm(raw);const words=nq.split(/[\s,]+/).filter(Boolean);
+ const nqc=nq.replace(/[\s.]/g,'');
+ let rows=[];
+ for(const r of R){
+  if(filt==='num'&&r.n==null)continue;
+  if(filt==='cc'&&r.n!=null)continue;
+  let s=0;
+  if(!words.length)s=1;
+  else{
+   if(/^\d+$/.test(nqc)&&r.n!=null&&String(r.n)===nqc)s=100;
+   else if(r.code===nqc)s=90;
+   else if(nqc.length>1&&/[a-z]\d/.test(nqc)&&r.code.startsWith(nqc))s=70;
+   else if(words.every(w=>r.txt.includes(w))){s=40;if(r.txt.startsWith(words[0]))s+=10;if(new RegExp('(^|\\W)'+words[0].replace(/[^a-z0-9]/g,'')).test(r.txt))s+=5}
+  }
+  if(s)rows.push([s,r]);
+ }
+ rows.sort((a,b)=>b[0]-a[0]);
+ const tw=words.filter(w=>!/^\d+$/.test(w));
+ list.innerHTML=rows.map(([s,r])=>{
+  const cc=r.n==null;
+  return `<li class="${cc?'cc':''}"><button type="button" data-i="${r.i}"><span class="n">${cc?'PEDIR<br>A CC':r.n}</span><span class="t"><span class="d">${hl(r.d,tw)}</span><span class="c">CIE-10 <b>${esc(r.c)}</b></span></span></button></li>`;
+ }).join('');
+ empty.hidden=rows.length>0;
+ count.textContent=rows.length+(rows.length===1?' resultado':' resultados');
+}
+
+const big=document.getElementById('big'),bn=document.getElementById('bn'),bd=document.getElementById('bd'),bc=document.getElementById('bc');
+function show(i){
+ const r=R.find(x=>x.i===i);if(!r)return;
+ const cc=r.n==null;
+ big.className=cc?'cc':'';
+ bn.textContent=cc?'PEDIR A CC':r.n;
+ bd.textContent=r.d;bc.textContent='CIE-10 '+r.c;
+ big.hidden=false;document.getElementById('bx').focus();
+}
+function hide(){big.hidden=true;q.focus({preventScroll:true})}
+
+list.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)show(+b.dataset.i)});
+big.addEventListener('click',hide);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!big.hidden)hide();else if(e.key==='Enter'&&document.activeElement===q){const f=list.querySelector('button');if(f)show(+f.dataset.i)}});
+q.addEventListener('input',render);
+clr.addEventListener('click',()=>{q.value='';render();q.focus()});
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{
+ filt=b.dataset.f;document.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));render();
+}));
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+}
+</script>
+</body>
+</html>

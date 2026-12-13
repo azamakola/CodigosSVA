@@ -1,0 +1,31 @@
+CÓDIGOS DIAGNÓSTICOS SVA – app instalable (PWA)
+
+QUÉ HAY EN LA CARPETA
+- index.html ............ la app (datos incluidos, sin dependencias externas)
+- manifest.webmanifest .. nombre, colores e iconos para instalarla
+- sw.js ................. guarda la app en el móvil para que funcione sin cobertura
+- icon-*.png ............ iconos
+
+PUBLICARLA (opción más sencilla: Netlify)
+1. En el ordenador, entra en https://app.netlify.com/drop
+2. Crea una cuenta gratuita (o entra con la de Google/GitHub) para que la web no caduque.
+3. Arrastra la carpeta «codigos-sva» entera a la página.
+4. Te da una dirección tipo https://nombre-raro.netlify.app
+   (en «Site configuration > Change site name» puedes cambiarla, p. ej. codigos-sva-zumaia).
+
+Alternativa: GitHub Pages (crear repositorio, subir los archivos y activar Pages en Settings).
+Importante: tiene que ser una dirección https; abriendo el archivo directamente no se instala.
+
+INSTALARLA EN ANDROID
+1. Abre la dirección en Chrome con cobertura.
+2. Espera unos segundos y toca el menú ⋮ > «Instalar aplicación»
+   (o «Añadir a pantalla de inicio» > Instalar).
+3. Ábrela una vez con conexión. Desde ese momento funciona sin cobertura.
+
+En iPhone: Safari > botón Compartir > «Añadir a pantalla de inicio».
+
+ACTUALIZARLA (p. ej. para añadir los números 1–25)
+1. Cambia index.html.
+2. En sw.js cambia  codigos-sva-v1  por  codigos-sva-v2  (v3, v4…).
+3. Vuelve a subir la carpeta a Netlify (Deploys > arrastrar de nuevo).
+Los móviles reciben la nueva versión la próxima vez que abran la app con cobertura.
